@@ -47,7 +47,7 @@ class Mixpanel(object):
         params['api_key'] = self.api_key
         params['expire'] = int(time.time()) + 600   # Grant this request 10 minutes.
         params['format'] = format
-        
+
         if 'sig' in params: del params['sig']
         params['sig'] = self.hash_args(params)
 
@@ -56,9 +56,7 @@ class Mixpanel(object):
         else:
             request_url = '/'.join([self.ENDPOINT, str(self.VERSION)] + methods) + '/?' + self.unicode_urlencode(params)
         request = urllib2.urlopen(request_url, timeout=120)
-        data = request.read()
-        # return json.loads(data)
-        return data
+        return request.read()
 
     def unicode_urlencode(self, params):
         """
@@ -85,11 +83,7 @@ class Mixpanel(object):
 
         args_joined = ''
         for a in sorted(args.keys()):
-            if isinstance(a, unicode):
-                args_joined += a.encode('utf-8')
-            else:
-                args_joined += str(a)
-
+            args_joined += a.encode('utf-8') if isinstance(a, unicode) else str(a)
             args_joined += '='
 
             if isinstance(args[a], unicode):

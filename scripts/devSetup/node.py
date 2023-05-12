@@ -22,13 +22,13 @@ class Node(Dependency):
         super(self.__class__, self).__init__(configuration)
         operating_system = configuration.system.operating_system
         self.config.directory.create_directory_in_tmp(u"node")
-        if operating_system == u"mac":
+        if operating_system == u"linux":
+            self.downloader = LinuxNodeDownloader(self)
+        elif operating_system == u"mac":
             self.downloader = MacNodeDownloader(self)
         elif operating_system == u"win":
             self.downloader = WindowsNodeDownloader(self)
             self.config.directory.create_directory_in_bin(u"node") #TODO: Fix windows node installation
-        elif operating_system == u"linux":
-            self.downloader = LinuxNodeDownloader(self)
     @property
     def tmp_directory(self):
         return self.config.directory.tmp_directory
@@ -39,12 +39,12 @@ class Node(Dependency):
     def download_dependencies(self):
         install_directory = self.config.directory.bin_directory + os.sep + u"node"
         if os.path.exists(install_directory):
-            print(u"Skipping Node download because " + install_directory + " exists.")
+            print(f"Skipping Node download because {install_directory} exists.")
         else:
             self.downloader.download()
             self.downloader.decompress()
     def bashrc_string(self):
-        return "COCO_NODE_PATH=" + self.config.directory.bin_directory + os.sep + u"node" + os.sep + "bin" + os.sep +"node"
+        return f"COCO_NODE_PATH={self.config.directory.bin_directory}{os.sep}node{os.sep}bin{os.sep}node"
     def install_dependencies(self):
         install_directory = self.config.directory.bin_directory + os.sep + u"node"
         #check for node here
@@ -54,7 +54,7 @@ class Node(Dependency):
             shutil.copy(unzipped_node_path + os.sep + "bin" + os.sep + "node","/usr/local/bin/")
             os.chmod("/usr/local/bin/node",S_IRWXG|S_IRWXO|S_IRWXU)
         if os.path.exists(install_directory):
-            print(u"Skipping creation of " + install_directory + " because it exists.")
+            print(f"Skipping creation of {install_directory} because it exists.")
         else:
             unzipped_node_path = self.findUnzippedNodePath()
             shutil.copytree(self.findUnzippedNodePath(),install_directory)
@@ -91,18 +91,12 @@ class Node(Dependency):
         return self.downloader.download_directory + os.sep + \
                (next(os.walk(self.downloader.download_directory))[1])[0]
     def check_if_executable_installed(self,name):
-        executable_path = which(name)
-        if executable_path:
-            return True
-        else:
-            return False
+        return bool(executable_path := which(name))
 
     def check_node_version(self):
-        version = subprocess.check_output(u"node -v")
-        return version
+        return subprocess.check_output(u"node -v")
     def check_npm_version(self):
-        version = subprocess.check_output(u"npm -v")
-        return version
+        return subprocess.check_output(u"npm -v")
 
 
 class NodeDownloader(Downloader):
@@ -116,7 +110,7 @@ class NodeDownloader(Downloader):
     def downloaded_file_path(self):
         return self.download_directory + os.sep + u"node.tgz"
     def download(self):
-        print(u"Downloading Node from URL " + self.download_url)
+        print(f"Downloading Node from URL {self.download_url}")
         self.download_file(self.download_url,self.downloaded_file_path)
         self.check_download()
     def decompress(self):
@@ -124,7 +118,7 @@ class NodeDownloader(Downloader):
         tfile = tarfile.open(self.downloaded_file_path)
         #TODO: make directory handler class
         tfile.extractall(self.download_directory)
-        print(u"Decompressed Node into " + self.download_directory)
+        print(f"Decompressed Node into {self.download_directory}")
 
     def check_download(self):
         isFileValid = tarfile.is_tarfile(self.downloaded_file_path)
@@ -145,11 +139,6 @@ class WindowsNodeDownloader(NodeDownloader):
     @property
     def download_url(self):
         raise NotImplementedError(u"Needs MSI to be executed to install npm")
-        #"http://nodejs.org/dist/v0.10.24/x64/node-v0.10.24-x64.msi"
-        if self.dependency.config.mem_width == 64:
-            return u"http://nodejs.org/dist/v0.10.35/x64/node.exe"
-        else:
-            return u"http://nodejs.org/dist/v0.10.35/node.exe"
 
 class MacNodeDownloader(NodeDownloader):
     @property

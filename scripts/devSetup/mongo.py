@@ -30,20 +30,20 @@ class MongoDB(Dependency):
         return self.config.directory.bin_directory
 
     def bashrc_string(self):
-        return "COCO_MONGOD_PATH=" + self.config.directory.bin_directory + os.sep + u"mongo" + os.sep +"bin" + os.sep + "mongod"
+        return f"COCO_MONGOD_PATH={self.config.directory.bin_directory}{os.sep}mongo{os.sep}bin{os.sep}mongod"
 
 
     def download_dependencies(self):
         install_directory = self.config.directory.bin_directory + os.sep + u"mongo"
         if os.path.exists(install_directory):
-            print(u"Skipping MongoDB download because " + install_directory + " exists.")
+            print(f"Skipping MongoDB download because {install_directory} exists.")
         else:
             self.downloader.download()
             self.downloader.decompress()
     def install_dependencies(self):
         install_directory = self.config.directory.bin_directory + os.sep + u"mongo"
         if os.path.exists(install_directory):
-            print(u"Skipping creation of " + install_directory + " because it exists.")
+            print(f"Skipping creation of {install_directory} because it exists.")
         else:
             shutil.copytree(self.findUnzippedMongoBinPath(),install_directory)
 
@@ -65,7 +65,7 @@ class MongoDBDownloader(Downloader):
     def downloaded_file_path(self):
         return self.download_directory + os.sep + u"mongodb.tgz"
     def download(self):
-        print(u"Downloading MongoDB from URL " + self.download_url)
+        print(f"Downloading MongoDB from URL {self.download_url}")
         self.download_file(self.download_url,self.downloaded_file_path)
         self.check_download()
     def decompress(self):
@@ -73,7 +73,7 @@ class MongoDBDownloader(Downloader):
         tfile = tarfile.open(self.downloaded_file_path)
         #TODO: make directory handler class
         tfile.extractall(self.download_directory)
-        print(u"Decompressed MongoDB into " + self.download_directory)
+        print(f"Decompressed MongoDB into {self.download_directory}")
 
     def check_download(self):
         isFileValid = tarfile.is_tarfile(self.downloaded_file_path)
@@ -87,9 +87,8 @@ class LinuxMongoDBDownloader(MongoDBDownloader):
     def download_url(self):
         if self.dependency.config.mem_width == 64:
             return u"http://fastdl.mongodb.org/linux/mongodb-linux-x86_64-2.6.6.tgz"
-        else:
-            warnings.warn(u"MongoDB *really* doesn't run well on 32 bit systems. You have been warned.")
-            return u"http://fastdl.mongodb.org/linux/mongodb-linux-i686-2.6.6.tgz"
+        warnings.warn(u"MongoDB *really* doesn't run well on 32 bit systems. You have been warned.")
+        return u"http://fastdl.mongodb.org/linux/mongodb-linux-i686-2.6.6.tgz"
 
 class WindowsMongoDBDownloader(MongoDBDownloader):
     @property

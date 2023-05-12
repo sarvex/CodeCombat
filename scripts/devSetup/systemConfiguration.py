@@ -19,22 +19,20 @@ class SystemConfiguration(object):
         elif platform.startswith(u'win'):
             return u"windows"
         else:
-            raise NotSupportedError(u"Your platform," + sys.platform + u",isn't supported.")
+            raise NotSupportedError(f"Your platform,{sys.platform},isn't supported.")
 
     def get_current_working_directory(self):
-        if sys.version_info.major < 3:
-            return os.getcwdu()
-        else:
-            return os.getcwd()
+        return os.getcwdu() if sys.version_info.major < 3 else os.getcwd()
 
     def get_virtual_memory_address_width(self):
         is64Bit = sys.maxsize/3 > 2**32
         if is64Bit:
             return 64
-        else:
-            if self.operating_system == u"mac":
-                if os.uname()[4] == u"x86_64":
-                  return 64
-                raise NotSupportedError(u"Your processor is determined to have a maxSize of" + str(sys.maxsize) +
-                                        u",\n which doesn't correspond with a 64-bit architecture.")
-            return 32
+        if self.operating_system == u"mac":
+            if os.uname()[4] == u"x86_64":
+              return 64
+            raise NotSupportedError(
+                f"Your processor is determined to have a maxSize of{str(sys.maxsize)}"
+                + u",\n which doesn't correspond with a 64-bit architecture."
+            )
+        return 32

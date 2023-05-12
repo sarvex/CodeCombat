@@ -22,7 +22,7 @@ class DirectoryController(object):
 
     def mkdir(self, path):
         if os.path.exists(path):
-            print(u"Skipping creation of " + path + " because it exists.")
+            print(f"Skipping creation of {path} because it exists.")
         else:
             os.mkdir(path)
         

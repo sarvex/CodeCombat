@@ -18,7 +18,7 @@ class Ruby(dependency.Dependency):
             raise errors.CoCoError(u"You have an extremely old version of Ruby. Please upgrade it to get RubyGems.")
         elif not is_ruby_installed:
             self.install_ruby()
-        elif is_ruby_installed and is_gem_installed:
+        else:
             print(u"Ruby found.")
     def check_if_ruby_exists(self):
         ruby_path = which(u"ruby")

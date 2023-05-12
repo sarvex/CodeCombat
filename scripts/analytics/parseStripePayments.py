@@ -17,11 +17,11 @@ def getGemCounts(paymentsFile):
                 first = False
             else:
                 data = line.split(',')
-                amount = int(float(data[3]) * 100)
                 status = data[12]
                 statementDescription = data[13]
-                if status == 'Paid' and not statementDescription == 'Sub':
-                    if not amount in gems:
+                if status == 'Paid' and statementDescription != 'Sub':
+                    amount = int(float(data[3]) * 100)
+                    if amount not in gems:
                         gems[amount] = 1
                     else:
                         gems[amount] += 1
@@ -36,18 +36,15 @@ def getSubCounts(paymentsFile):
                 first = False
             else:
                 data = line.split(',')
-                # created = data[2]
-                amount = int(float(data[3]) * 100)
                 # amountRefunded = int(float(data[4]) * 100)
                 # mode = data[11]
                 status = data[12]
                 statementDescription = data[13]
-                
-                # Look for status = 'Paid', and statementDescription = 'Sub'
-                # print "{0}\t{1}\t{2}\t{3}\t{4}\t{5}".format(created, amount, amountRefunded, mode, status, statementDescription)
-                
+
                 if status == 'Paid' and statementDescription == 'Sub':
-                    if not amount in subs:
+                    # created = data[2]
+                    amount = int(float(data[3]) * 100)
+                    if amount not in subs:
                         subs[amount] = 1
                     else:
                         subs[amount] += 1

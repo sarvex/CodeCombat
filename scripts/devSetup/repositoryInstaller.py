@@ -25,27 +25,23 @@ class RepositoryInstaller():
                 raise errors.CoCoError("Curl is missing. Please install the Xcode command line tools.")
             raise errors.CoCoError(u"Git is missing. Please install git.")
     def checkIfGitExecutableExists(self):
-        gitPath = which(u"git")
-        if gitPath:
-            return True
-        else:
-            return False
+        return bool(gitPath := which(u"git"))
     #TODO: Refactor this into a more appropriate file
     def checkIfCurlExecutableExists(self):
-        curlPath = which("curl")
-        if curlPath:
-            return True
-        else:
-            return False
+        return bool(curlPath := which("curl"))
     def cloneRepository(self):
         print(u"Cloning repository...")
         #TODO: CHANGE THIS BEFORE LAUNCH
         return_code = True
         git_folder = self.config.directory.root_install_directory + os.sep + "coco"
-        print("Installing into " + git_folder)
-        return_code = subprocess.call("git clone " + self.config.repository_url +" coco",cwd=self.config.directory.root_install_directory,shell=True)
+        print(f"Installing into {git_folder}")
+        return_code = subprocess.call(
+            f"git clone {self.config.repository_url} coco",
+            cwd=self.config.directory.root_install_directory,
+            shell=True,
+        )
         #TODO: remove this on windos
-        subprocess.call("chown -R " +git_folder + " 0777",shell=True)
+        subprocess.call(f"chown -R {git_folder} 0777", shell=True)
         if return_code and self.config.system.operating_system != u"windows":
             #raise errors.CoCoError("Failed to clone git repository")
             import shutil
@@ -69,11 +65,10 @@ class RepositoryInstaller():
             py_cmd = "python"
         else:
             py_cmd = subprocess.check_output(['which', 'python2'])
-        return_code = subprocess.call([npm_location, u"install",
-                                       "--python=" + py_cmd],
-                                      cwd=self.config.directory.root_dir +
-                                      os.sep + u"coco")
-        if return_code:
+        if return_code := subprocess.call(
+            [npm_location, u"install", f"--python={py_cmd}"],
+            cwd=self.config.directory.root_dir + os.sep + u"coco",
+        ):
             raise errors.CoCoError(u"Failed to install node packages")
         else:
             print(u"Installed node packages!")
